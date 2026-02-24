@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafetyAI - 회원가입</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ✅ 카카오맵: autoload=false로 바꾸고, 아래에서 kakao.maps.load로 initMap 실행 -->
+  <script
+    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f6fbb6112f736fc5a87aecd58fd0ba5b&libraries=services&autoload=false">
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary-blue: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-dark: #1f2937;
+      --text-gray: #6b7280;
+      --border-gray: #e5e7eb;
+      --bg-light: #f9fafb;
+      --success-green: #10b981;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 1200px;
+      width: 100%;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .left-panel {
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      top: -100px;
+      right: -100px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translate(0,0); }
+      50% { transform: translate(-20px,20px); }
+    }
+
+    .left-panel h2 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .left-panel p {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+      opacity: 0.95;
+      position: relative;
+      z-index: 1;
+    }
+
+    .features { position: relative; z-index: 1; }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      animation: fadeInLeft 0.6s ease-out backwards;
+    }
+    .feature-item:nth-child(1) { animation-delay: 0.1s; }
+    .feature-item:nth-child(2) { animation-delay: 0.2s; }
+    .feature-item:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 14px;
+    }
+
+    .right-panel {
+      padding: 60px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .logo { display: flex; align-items: center; margin-bottom: 32px; }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
+    .logo-icon::before { content: '🛡️'; font-size: 20px; }
+    .logo-text { font-size: 24px; font-weight: 700; color: var(--text-dark); }
+
+    h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+    .subtitle { color: var(--text-gray); margin-bottom: 32px; font-size: 14px; }
+
+    .form-section { margin-bottom: 32px; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-gray);
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .required { color: #ef4444; }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border-gray);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      font-family: 'Pretendard', sans-serif;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    input::placeholder { color: #9ca3af; }
+
+    .input-icon { position: relative; }
+    .input-icon input { padding-left: 40px; }
+
+    .input-icon::before {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: var(--text-gray);
+    }
+
+    .input-icon.name::before { content: '👤'; }
+    .input-icon.email::before { content: '✉️'; }
+    .input-icon.company::before { content: '🏢'; }
+    .input-icon.password::before { content: '🔒'; }
+    .input-icon.site::before { content: '🏗️'; }
+    .input-icon.location::before { content: '📍'; }
+
+    .address-group {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-search {
+      padding: 12px 20px;
+      background: var(--bg-light);
+      border: 1px solid var(--border-gray);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .btn-search:hover { background: var(--border-gray); }
+
+    #map {
+      width: 100%;
+      height: 300px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gray);
+      margin-top: 12px;
+    }
+
+    .map-info {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-light);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-gray);
+    }
+
+    .terms-group { margin-bottom: 16px; }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      color: var(--text-dark);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .terms-link {
+      color: var(--primary-blue);
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .terms-link:hover { text-decoration: underline; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 16px;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(37,99,235,0.3);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    .login-link {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+    .login-link a {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .login-link a:hover { text-decoration: underline; }
+
+    @media (max-width: 968px) {
+      .container { grid-template-columns: 1fr; }
+      .left-panel { padding: 40px; }
+      .right-panel { max-height: none; }
+    }
+
+    @media (max-width: 640px) {
+      .left-panel, .right-panel { padding: 30px 20px; }
+      h1 { font-size: 24px; }
+      .left-panel h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="left-panel">
+      <h2>지금 시작하세요</h2>
+      <p>실시간 위험 모니터링과 AI 기반 분석으로 현장 안전을 한 단계 업그레이드하세요.</p>
+      <div class="features">
+        <div class="feature-item"><div class="feature-icon">✓</div><span>무료 체험 가능</span></div>
+        <div class="feature-item"><div class="feature-icon">✓</div><span>신용카드 필요 없음</span></div>
+        <div class="feature-item"><div class="feature-icon">✓</div><span>언제든지 취소 가능</span></div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">SafetyAI</div>
+      </div>
+
+      <h1>회원가입</h1>
+      <p class="subtitle">무료로 시작하고 현장의 안전을 강화하세요</p>
+
+      <form id="signupForm">
+        <!-- 기본 정보 -->
+        <div class="form-section">
+          <div class="section-title">기본 정보</div>
+
+          <div class="form-group">
+            <label>이름 <span class="required">*</span></label>
+            <div class="input-icon name">
+              <input type="text" name="name" placeholder="홍길동" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>이메일 <span class="required">*</span></label>
+            <div class="input-icon email">
+              <input type="email" name="email" placeholder="your@email.com" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>조직명</label>
+            <div class="input-icon company">
+              <input type="text" name="company" placeholder="회사명 또는 조직명">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>비밀번호 <span class="required">*</span></label>
+            <div class="input-icon password">
+              <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>비밀번호 확인 <span class="required">*</span></label>
+            <div class="input-icon password">
+              <input type="password" name="password_confirm" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- 공사장 정보 -->
+        <div class="form-section">
+          <div class="section-title">공사장 정보</div>
+
+          <div class="form-group">
+            <label>공사장 이름 <span class="required">*</span></label>
+            <div class="input-icon site">
+              <input type="text" name="site_name" id="siteName" placeholder="예: 서울역 재개발 현장" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>공사 종류 <span class="required">*</span></label>
+            <select name="construction_type" required>
+              <option value="">선택하세요</option>
+              <option value="building">건축공사</option>
+              <option value="civil">토목공사</option>
+              <option value="remodeling">리모델링</option>
+              <option value="demolition">철거공사</option>
+              <option value="landscaping">조경공사</option>
+              <option value="infrastructure">인프라공사</option>
+              <option value="other">기타</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>공사장 주소 <span class="required">*</span></label>
+            <div class="address-group">
+              <div class="input-icon location">
+                <input type="text" name="site_address" id="siteAddress" placeholder="주소를 검색하세요" readonly required>
+              </div>
+              <button type="button" class="btn-search" onclick="searchAddress()">주소 검색</button>
+            </div>
+            <input type="text" name="site_address_detail" id="siteAddressDetail" placeholder="상세 주소 입력">
+          </div>
+
+          <!-- 주소 검색 레이어 -->
+          <div id="addressSearchLayer"
+               style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;">
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:90%; max-width:600px; height:600px; background:white; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+              <div style="padding:16px; background:#f8f9fa; border-bottom:1px solid #dee2e6; display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0; font-size:18px;">주소 검색</h3>
+                <button onclick="closeAddressSearch()"
+                        style="background:none; border:none; font-size:24px; cursor:pointer; color:#6c757d;">&times;</button>
+              </div>
+              <div id="addressSearchContent" style="height:calc(100% - 60px);"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>공사장 위치 확인</label>
+            <div id="map"></div>
+            <div class="map-info">
+              💡 지도에서 정확한 위치를 확인하세요. 마커를 드래그하여 위치를 조정할 수 있습니다.
+            </div>
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+          </div>
+        </div>
+
+        <!-- 약관 동의 -->
+        <div class="terms-group">
+          <label class="checkbox-label">
+            <input type="checkbox" name="terms_all" id="termsAll" onchange="checkAllTerms()">
+            <span>전체 동의</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" name="terms_service" class="terms-item" required>
+            <span>이용약관 동의 <span class="required">*</span></span>
+            <a href="#" class="terms-link">(보기)</a>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" name="terms_privacy" class="terms-item" required>
+            <span>개인정보 처리방침 동의 <span class="required">*</span></span>
+            <a href="#" class="terms-link">(보기)</a>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" name="terms_marketing" class="terms-item">
+            <span>마케팅 정보 수신 동의 (선택)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">회원가입</button>
+      </form>
+
+      <div class="login-link">
+        이미 계정이 있으신가요? <a href="#">로그인</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 다음 우편번호 -->
+  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+  <script>
+    let map;
+    let marker;
+
+    // ✅ 카카오 지도 초기화
+    function initMap() {
+      const container = document.getElementById('map');
+      const center = new kakao.maps.LatLng(37.5665, 126.9780); // 서울 시청 기본
+
+      const options = { center, level: 3 };
+      map = new kakao.maps.Map(container, options);
+
+      marker = new kakao.maps.Marker({
+        position: center,
+        draggable: true
+      });
+      marker.setMap(map);
+
+      // ✅ 초기 hidden 값도 넣어두기 (제출 시 "위치 선택" 방지)
+      document.getElementById('latitude').value = center.getLat();
+      document.getElementById('longitude').value = center.getLng();
+
+      kakao.maps.event.addListener(marker, 'dragend', function () {
+        const position = marker.getPosition();
+        document.getElementById('latitude').value = position.getLat();
+        document.getElementById('longitude').value = position.getLng();
+      });
+    }
+
+    // ✅ 주소 검색
+    function searchAddress() {
+      console.log('주소 검색 버튼 클릭됨');
+
+      new daum.Postcode({
+        oncomplete: function (data) {
+          console.log('=== 주소 선택 시작 ===');
+          console.log('선택된 데이터:', data);
+
+          closeAddressSearch();
+
+          const address = data.roadAddress || data.jibunAddress || data.autoRoadAddress || data.autoJibunAddress;
+          console.log('최종 주소:', address);
+
+          document.getElementById('siteAddress').value = address;
+
+          // ✅ Geocoder (services 라이브러리 필요)
+          const geocoder = new kakao.maps.services.Geocoder();
+
+          geocoder.addressSearch(address, function (result, status) {
+            console.log('=== Geocoder 응답 ===', status, result);
+
+            if (status === kakao.maps.services.Status.OK && result && result.length) {
+              const lat = Number(result[0].y);
+              const lng = Number(result[0].x);
+
+              const coords = new kakao.maps.LatLng(lat, lng);
+
+              if (map) {
+                map.setCenter(coords);
+                map.setLevel(3);
+              }
+
+              if (marker) {
+                marker.setPosition(coords);
+              }
+
+              document.getElementById('latitude').value = lat;
+              document.getElementById('longitude').value = lng;
+
+              console.log('좌표 저장 완료:', lat, lng);
+            } else {
+              console.error('주소 검색 실패:', status);
+              alert('주소를 찾을 수 없습니다. 다시 시도해주세요.');
+            }
+          });
+        },
+        onclose: function (state) {
+          console.log('팝업 닫힘. 상태:', state);
+          closeAddressSearch();
+        },
+        width: '100%',
+        height: '100%'
+      }).embed(document.getElementById('addressSearchContent'));
+
+      document.getElementById('addressSearchLayer').style.display = 'block';
+      console.log('주소 검색 레이어 열림');
+    }
+
+    function closeAddressSearch() {
+      document.getElementById('addressSearchLayer').style.display = 'none';
+      console.log('주소 검색 레이어 닫힘');
+    }
+
+    // ✅ 전체 동의
+    function checkAllTerms() {
+      const allCheck = document.getElementById('termsAll');
+      document.querySelectorAll('.terms-item').forEach(term => {
+        term.checked = allCheck.checked;
+      });
+    }
+
+    // ✅ 개별 약관 체크 시 전체 동의 업데이트
+    document.querySelectorAll('.terms-item').forEach(item => {
+      item.addEventListener('change', function () {
+        const allTerms = document.querySelectorAll('.terms-item');
+        const checkedTerms = document.querySelectorAll('.terms-item:checked');
+        document.getElementById('termsAll').checked = (allTerms.length === checkedTerms.length);
+      });
+    });
+
+    // ✅ 폼 제출
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+
+      if (data.password !== data.password_confirm) {
+        alert('비밀번호가 일치하지 않습니다.');
+        return;
+      }
+
+      if (!data.terms_service || !data.terms_privacy) {
+        alert('필수 약관에 동의해주세요.');
+        return;
+      }
+
+      if (!data.latitude || !data.longitude) {
+        alert('공사장 위치를 선택해주세요.');
+        return;
+      }
+
+      console.log('회원가입 데이터:', data);
+      alert('회원가입이 완료되었습니다!');
+    });
+
+    window.addEventListener('load', function () {
+  const mapEl = document.getElementById('map');
+
+  // 1) SDK 자체가 아예 없으면 (script 로드 실패)
+  if (!window.kakao) {
+    console.error('[KAKAO] window.kakao 없음: SDK 로드 실패(네트워크/차단/키 문제)');
+    mapEl.innerHTML =
+      '<div style="padding:40px;text-align:center;color:#6b7280;">카카오 SDK 로드 실패 (Network 탭에서 sdk.js가 200인지 확인)</div>';
+    return;
+  }
+
+  // 2) kakao는 있는데 maps가 없으면 (대부분 도메인/키 제한으로 정상 초기화가 안 된 케이스)
+  if (!kakao.maps) {
+    console.error('[KAKAO] kakao.maps 없음: 도메인 제한/키 문제일 확률 큼');
+    mapEl.innerHTML =
+      '<div style="padding:40px;text-align:center;color:#6b7280;">kakao.maps 로드 실패 (카카오 개발자 콘솔에 localhost/127.0.0.1 도메인 등록 확인)</div>';
+    return;
+  }
+
+  // 3) autoload=false면 maps.load가 있어야 정상
+  if (typeof kakao.maps.load !== 'function') {
+    console.error('[KAKAO] kakao.maps.load 없음: SDK 파라미터/로드 실패 의심');
+    mapEl.innerHTML =
+      '<div style="padding:40px;text-align:center;color:#6b7280;">kakao.maps.load 없음 (sdk.js 응답/차단 여부 확인)</div>';
+    return;
+  }
+
+  // ✅ 정상 루트
+  kakao.maps.load(function () {
+    initMap();
+  });
+});
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,2932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프롬 - 독서 편지 서비스</title>
+    <style>
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #F4EFEA;
+    min-height: 100vh;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+/* 메인 히어로 배경 */
+.main-hero {
+    background: linear-gradient(rgba(102, 126, 234, 0.7), rgba(118, 75, 162, 0.7)), 
+                url('library_2047x1149_1.png') center/cover no-repeat;
+    position: relative;
+}
+
+#main-page .main-hero,
+#main-logged-in-page .main-hero {
+    min-height: 100vh;
+}
+
+/* 페이지 전환 */
+.page {
+    display: none !important;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.page.active {
+    display: block !important;
+}
+
+#main-page {
+    padding: 0;
+    background: #F4EFEA;
+}
+
+#main-page.active {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* 히어로 섹션 */
+.hero-section {
+    text-align: center;
+    padding: 80px 20px;
+    color: white;
+}
+
+.main-hero {
+    background-image: url('library_2047x1149_1.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    height: 100%;
+    width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 헤더 */
+.main-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: white;
+    z-index: 100;
+}
+
+.logo-container-header {
+    display: flex;
+    align-items: center;
+}
+
+.from-logo {
+    height: 50px;
+    width: auto;
+}
+
+.header-login-btn {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    padding: 10px 30px;
+    font-size: 1em;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.header-login-btn:hover {
+    background: #667eea;
+    color: white;
+}
+
+/* 파트너 로고 */
+.partner-logos {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    flex-wrap: wrap;
+}
+
+.openai-logo-img,
+.aladin-logo-img {
+    height: 60px;
+    width: auto;
+    transition: all 0.3s;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+}
+
+.openai-logo-img:hover,
+.aladin-logo-img:hover {
+    transform: scale(1.1);
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+}
+
+.partner-logo {
+    height: 50px;
+    width: auto;
+    opacity: 1;
+    transition: all 0.3s;
+}
+
+.partner-logo:hover {
+    transform: scale(1.05);
+}
+
+.main-title {
+    font-size: 2.5em;
+    margin-bottom: 30px;
+    line-height: 1.4;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    color: white;
+    font-weight: bold;
+}
+
+.subtitle {
+    font-size: 1.3em;
+    margin: 30px 0 40px 0;
+    line-height: 1.8;
+    color: white;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+}
+
+.cta-button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 18px 50px;
+    font-size: 1.3em;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+}
+
+.cta-button:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+.login-link {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+    padding: 10px 30px;
+    font-size: 1em;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s;
+}
+
+.login-link:hover {
+    background: white;
+    color: #667eea;
+}
+
+/* 파트너 로고 */
+.partner-logos {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+.partner-logo {
+    height: 60px;
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+    transition: all 0.3s;
+}
+
+.partner-logo:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* 알라딘 로고는 이미 흰색이므로 필터 제거 */
+.partner-logo:first-child {
+    filter: none;
+    height: 50px;
+}
+
+/* 네비게이션 */
+.main-nav {
+    background: rgba(255,255,255,0.95);
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.main-nav button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.3s;
+}
+
+.main-nav button:hover {
+    background: #764ba2;
+    transform: translateY(-2px);
+}
+
+.main-nav .logout-button {
+    background: #ff6b6b;
+}
+
+.main-nav .logout-button:hover {
+    background: #ff5252;
+}
+
+/* 인증 컨테이너 */
+.auth-container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    position: relative;
+}
+
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #667eea;
+    font-size: 2em;
+}
+
+/* 뒤로 가기 버튼 */
+.back-icon-button {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: transparent;
+    border: none;
+    color: #667eea;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.back-icon-button:hover {
+    background: #f0f4ff;
+    transform: translateX(-3px);
+}
+
+.back-icon-button svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* 폼 스타일 */
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.check-button {
+    position: absolute;
+    right: 5px;
+    top: 35px;
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.check-button:hover {
+    background: #764ba2;
+}
+
+.error-message {
+    display: block;
+    color: #ff6b6b;
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+.success-message {
+    display: block;
+    color: #51cf66;
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+.hint-text {
+    font-size: 0.85em;
+    color: #888;
+    margin-top: 5px;
+}
+
+/* 버튼 */
+.submit-button {
+    width: 100%;
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 15px;
+    font-size: 1.1em;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+.submit-button:hover {
+    background: #764ba2;
+}
+
+.back-button {
+    width: 100%;
+    background: #e9ecef;
+    color: #495057;
+    border: none;
+    padding: 12px;
+    font-size: 1em;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+.back-button:hover {
+    background: #dee2e6;
+}
+
+.danger-button {
+    width: 100%;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 1em;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+.danger-button:hover {
+    background: #ff5252;
+}
+
+.auth-links {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.auth-links button {
+    background: transparent;
+    border: none;
+    color: #667eea;
+    cursor: pointer;
+    font-size: 1em;
+    text-decoration: underline;
+    margin: 5px;
+}
+
+.auth-links p {
+    margin: 15px 0;
+    color: #666;
+}
+
+.find-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.find-links .separator {
+    color: #999;
+    margin: 0 5px;
+}
+
+/* 완료 페이지 */
+.complete-container {
+    text-align: center;
+}
+
+.found-info {
+    font-size: 1.2em;
+    margin: 20px 0;
+    color: #495057;
+}
+
+.found-data {
+    font-size: 1.3em;
+    margin: 25px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.found-data strong {
+    color: #667eea;
+}
+
+/* 콘텐츠 컨테이너 */
+.content-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+
+.content-container h2 {
+    color: #667eea;
+    margin-bottom: 30px;
+    font-size: 2em;
+}
+
+/* 페이지 헤더 */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h2 {
+    margin: 0;
+}
+
+.add-report-button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.add-report-button:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+}
+
+.add-report-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* 검색 박스 */
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+}
+
+.search-box button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.search-box button:hover {
+    background: #764ba2;
+}
+
+/* 책 결과 */
+.book-results {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.book-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.book-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+}
+
+.book-item h3 {
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.book-item p {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.book-item button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.book-item button:hover {
+    background: #764ba2;
+}
+
+/* 랭킹 테이블 */
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.ranking-table thead {
+    background: #667eea;
+    color: white;
+}
+
+.ranking-table th,
+.ranking-table td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.ranking-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+/* 스텝 인디케이터 */
+.step-indicator {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 40px;
+    padding: 20px 0;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.step {
+    color: #adb5bd;
+    font-weight: bold;
+    position: relative;
+}
+
+.step.active {
+    color: #667eea;
+}
+
+.step.active::after {
+    content: '';
+    position: absolute;
+    bottom: -22px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #667eea;
+}
+
+/* 책 선택 섹션 */
+.book-select-section {
+    text-align: center;
+}
+
+.book-select-section .search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.book-select-section .search-box input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+}
+
+.book-select-section .search-box button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.report-book-results {
+    margin-bottom: 30px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.book-result-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+}
+
+.book-result-item:hover {
+    border-color: #667eea;
+    background: #f8f9fa;
+}
+
+.book-result-item h4 {
+    color: #667eea;
+    margin-bottom: 5px;
+    font-size: 1.1em;
+}
+
+.book-result-item p {
+    color: #666;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+.selected-book {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.selected-book h3 {
+    color: #667eea;
+    font-size: 1.8em;
+    margin-bottom: 10px;
+}
+
+.selected-book p {
+    color: #666;
+    font-size: 1.1em;
+}
+
+.book-info-small {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.book-info-small h4 {
+    color: #667eea;
+    font-size: 1.3em;
+    margin-bottom: 5px;
+}
+
+.book-info-small p {
+    color: #666;
+}
+
+/* 콘텐츠 입력 섹션 */
+.content-input-section {
+    text-align: left;
+}
+
+.content-input-section label {
+    display: block;
+    margin: 20px 0 10px 0;
+    font-weight: bold;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+.content-input-section textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.content-input-section textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.content-input-section select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+    background: white;
+    cursor: pointer;
+}
+
+.content-input-section select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+/* 요일 선택 */
+.day-select-section label {
+    display: block;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+/* 날짜 선택 섹션 */
+.date-select-section label {
+    display: block;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+.calendar-container {
+    max-width: 400px;
+    margin: 0 auto 30px auto;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header span {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.calendar-nav {
+    background: transparent;
+    border: none;
+    font-size: 1.5em;
+    color: #667eea;
+    cursor: pointer;
+    padding: 5px 15px;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+.calendar-nav:hover {
+    background: #f0f4ff;
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.calendar-weekdays div {
+    font-weight: bold;
+    color: #495057;
+    padding: 10px 0;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.calendar-day:hover:not(.disabled):not(.other-month) {
+    background: #f0f4ff;
+    border-color: #667eea;
+}
+
+.calendar-day.selected {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.calendar-day.today {
+    border-color: #51cf66;
+}
+
+.calendar-day.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.calendar-day.other-month {
+    color: #dee2e6;
+    cursor: default;
+}
+
+.selected-date-info {
+    text-align: center;
+    padding: 15px;
+    background: #f0f4ff;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.selected-date-info p {
+    margin: 0;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+.selected-date-info strong {
+    color: #667eea;
+}
+
+.day-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.day-button {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #ddd;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #495057;
+    transition: all 0.3s;
+}
+
+.day-button:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.day-button.selected {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+/* 편지지 선택 */
+.letter-select-section label {
+    display: block;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+/* 독후감 상세보기 */
+.report-detail {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.report-detail-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.report-detail-header h2 {
+    color: #667eea;
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.detail-author {
+    color: #666;
+    font-size: 1.2em;
+    margin-bottom: 20px;
+}
+
+.detail-meta {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.detail-date,
+.detail-delivery-date {
+    color: #495057;
+    font-size: 1em;
+    padding: 8px 15px;
+    background: #f8f9fa;
+    border-radius: 20px;
+}
+
+.report-detail-content {
+    margin-bottom: 40px;
+}
+
+.letter-paper {
+    background: #fffef8;
+    padding: 50px 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+    position: relative;
+}
+
+.letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(to bottom, #f8f9fa, transparent);
+    border-radius: 15px 15px 0 0;
+}
+
+.letter-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.letter-header h3 {
+    color: #667eea;
+    font-size: 1.8em;
+    font-family: serif;
+}
+
+.letter-body {
+    line-height: 2;
+    color: #333;
+}
+
+.letter-body p {
+    margin-bottom: 20px;
+    text-indent: 2em;
+    font-size: 1.1em;
+}
+
+.letter-signature {
+    text-align: right;
+    margin-top: 40px;
+    font-style: italic;
+    color: #666;
+    text-indent: 0 !important;
+}
+
+.report-detail-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.3s;
+}
+
+.share-button {
+    background: #667eea;
+    color: white;
+}
+
+.share-button:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+}
+
+.download-button {
+    background: #51cf66;
+    color: white;
+}
+
+.download-button:hover {
+    background: #40c057;
+    transform: translateY(-2px);
+}
+
+.delete-button {
+    background: #ff6b6b;
+    color: white;
+}
+
+.delete-button:hover {
+    background: #ff5252;
+    transform: translateY(-2px);
+}
+
+.letter-templates {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.letter-template {
+    cursor: pointer;
+}
+
+.template-preview {
+    width: 150px;
+    height: 200px;
+    border: 3px solid #ddd;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.template-preview:hover {
+    border-color: #667eea;
+    transform: translateY(-5px);
+}
+
+.template-preview.selected {
+    border-color: #667eea;
+    background: #f0f4ff;
+}
+
+.template1 {
+    background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+}
+
+.template2 {
+    background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+    color: white;
+}
+
+.template3 {
+    background: linear-gradient(135deg, #fab1a0 0%, #ff7675 100%);
+}
+
+/* 로딩 */
+.loading-container {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 30px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-container h3 {
+    color: #667eea;
+    font-size: 1.5em;
+    margin-bottom: 10px;
+}
+
+.loading-container p {
+    color: #666;
+    font-size: 1.1em;
+}
+
+/* 완료 아이콘 */
+.success-icon {
+    width: 100px;
+    height: 100px;
+    background: #51cf66;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    margin: 30px auto;
+}
+
+/* 독후감 리스트 */
+.report-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.report-item {
+    padding: 20px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.report-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+}
+
+.report-item h3 {
+    color: #667eea;
+    margin-bottom: 5px;
+}
+
+.report-item p {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.report-date {
+    color: #adb5bd;
+    font-size: 0.9em;
+}
+
+/* 마이페이지 */
+.mypage-info {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row label {
+    font-weight: bold;
+    color: #495057;
+}
+
+.info-row span {
+    color: #667eea;
+}
+
+.mypage-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mypage-actions button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background 0.3s;
+}
+
+.mypage-actions button:hover {
+    background: #764ba2;
+}
+
+.warning-text {
+    color: #ff6b6b;
+    text-align: center;
+    margin: 20px 0;
+    font-size: 1.1em;
+}
+
+/* 모달 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.modal-content p {
+    margin-bottom: 20px;
+    font-size: 1.1em;
+    color: #495057;
+}
+
+.modal-content button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.modal-content button:hover {
+    background: #764ba2;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .main-hero {
+        background-attachment: scroll;
+    }
+    
+    .main-title {
+        font-size: 1.5em;
+    }
+    
+    .subtitle {
+        font-size: 1em;
+    }
+    
+    .cta-button {
+        font-size: 1em;
+        padding: 15px 35px;
+    }
+    
+    .main-header {
+        padding: 15px 20px;
+    }
+    
+    .from-logo {
+        height: 35px;
+    }
+    
+    .header-login-btn {
+        padding: 8px 20px;
+        font-size: 0.9em;
+    }
+    
+    .partner-logos {
+        bottom: 20px;
+        gap: 30px;
+    }
+    
+    .openai-logo-img,
+    .aladin-logo-img {
+        height: 40px;
+    }
+    
+    .auth-container,
+    .content-container {
+        padding: 20px;
+        margin: 20px;
+    }
+    
+    .step-indicator {
+        font-size: 0.85em;
+    }
+    
+    .letter-templates {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .main-nav {
+        gap: 8px;
+    }
+    
+    .main-nav button {
+        padding: 8px 15px;
+        font-size: 0.9em;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .add-report-button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+    </style>
+</head>
+<body>
+<body>
+    <!-- 메인 페이지 (로그아웃 상태) -->
+    <div id="main-page" class="page active">
+        <header class="main-header">
+            <div class="logo-container-header">
+                <img src="from_logo.png" alt="from" class="from-logo">
+            </div>
+            <button class="header-login-btn" onclick="showPage('login-page')">로그인</button>
+        </header>
+        <div class="hero-section main-hero">
+            <h1 class="main-title">언제 어디서든 지금의 내가 미래의 나에게 보내는 독서 편지</h1>
+            <p class="subtitle">책을 읽고 기록하면<br>AI가 미래의 나에게 전하는 편지를 만들어줍니다.</p>
+            <button class="cta-button" onclick="showPage('login-page')">프롬 시작하기</button>
+            <div class="partner-logos">
+                <img src="openai_logo_transparent.png" alt="OpenAI" class="openai-logo-img">
+                <img src="aladin_logo_transparent.png" alt="알라딘" class="aladin-logo-img">
+            </div>
+        </div>
+    </div>
+
+    <!-- 로그인 페이지 -->
+    <div id="login-page" class="page">
+        <div class="auth-container">
+            <button class="back-icon-button" onclick="showPage('main-page')" title="메인으로 돌아가기">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>로그인</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>아이디:</label>
+                    <input type="text" id="login-id" placeholder="아이디를 입력해주세요.">
+                    <span class="error-message" id="login-id-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호:</label>
+                    <input type="password" id="login-password" placeholder="비밀번호를 입력해주세요.">
+                    <span class="error-message" id="login-password-error"></span>
+                </div>
+                <button type="submit" class="submit-button">로그인</button>
+            </form>
+            <div class="auth-links">
+                <button onclick="showPage('signup-page')">회원가입</button>
+                <p>아이디나 비밀번호가 기억나지 않는다면?</p>
+                <div class="find-links">
+                    <button onclick="showPage('find-id-page')">아이디 찾기</button>
+                    <span class="separator">/</span>
+                    <button onclick="showPage('find-password-page')">비밀번호 찾기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 회원가입 페이지 -->
+    <div id="signup-page" class="page">
+        <div class="auth-container">
+            <button class="back-icon-button" onclick="showPage('login-page')" title="로그인으로 돌아가기">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>회원가입</h2>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label>이름:</label>
+                    <input type="text" id="signup-name" placeholder="이름을 입력해주세요.">
+                    <span class="error-message" id="signup-name-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>아이디:</label>
+                    <input type="text" id="signup-id" placeholder="아이디는 6~20자 이내로 입력해주세요.">
+                    <button type="button" class="check-button" onclick="checkDuplicateId()">중복 확인</button>
+                    <span class="error-message" id="signup-id-error"></span>
+                    <span class="success-message" id="signup-id-success"></span>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호:</label>
+                    <input type="password" id="signup-password" placeholder="비밀번호는 문자, 숫자, 특수문자 포함 8~20자 이내로 입력해주세요.">
+                    <span class="error-message" id="signup-password-error"></span>
+                    <span class="success-message" id="signup-password-success"></span>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호 확인:</label>
+                    <input type="password" id="signup-password-confirm" placeholder="비밀번호를 다시 입력해주세요.">
+                    <span class="error-message" id="signup-password-confirm-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>이메일:</label>
+                    <input type="email" id="signup-email" placeholder="이메일 주소를 입력해주세요.">
+                    <button type="button" class="check-button" onclick="sendVerificationEmail()">인증메일 받기</button>
+                    <span class="error-message" id="signup-email-error"></span>
+                </div>
+                <div class="form-group" id="verification-group" style="display:none;">
+                    <label>인증번호:</label>
+                    <input type="text" id="signup-verification" placeholder="이메일주소로 온 인증번호를 입력해주세요.">
+                    <button type="button" class="check-button" onclick="verifyEmail()">인증번호 확인</button>
+                    <span class="error-message" id="signup-verification-error"></span>
+                    <span class="success-message" id="signup-verification-success"></span>
+                </div>
+                <button type="submit" class="submit-button">회원가입</button>
+            </form>
+            <button class="back-button" onclick="showPage('main-page')">홈으로 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- 아이디 찾기 페이지 -->
+    <div id="find-id-page" class="page">
+        <div class="auth-container">
+            <button class="back-icon-button" onclick="showPage('login-page')" title="로그인으로 돌아가기">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>아이디 찾기</h2>
+            <form id="find-id-form">
+                <div class="form-group">
+                    <label>이름:</label>
+                    <input type="text" id="find-id-name" placeholder="이름을 입력해주세요.">
+                    <span class="error-message" id="find-id-name-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>이메일:</label>
+                    <input type="email" id="find-id-email" placeholder="이메일을 입력해주세요.">
+                    <button type="button" class="check-button" onclick="sendFindIdVerification()">인증메일 받기</button>
+                    <span class="error-message" id="find-id-email-error"></span>
+                </div>
+                <div class="form-group" id="find-id-verification-group" style="display:none;">
+                    <label>인증번호:</label>
+                    <input type="text" id="find-id-verification" placeholder="이메일로 온 인증번호를 입력해주세요.">
+                    <button type="button" class="check-button" onclick="verifyFindId()">인증메일 확인</button>
+                    <span class="error-message" id="find-id-verification-error"></span>
+                </div>
+            </form>
+            <button class="back-button" onclick="showPage('login-page')">로그인으로 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- 아이디 찾기 완료 페이지 -->
+    <div id="find-id-complete-page" class="page">
+        <div class="auth-container complete-container">
+            <h2>아이디를 찾았습니다!</h2>
+            <p class="found-info" id="found-name"></p>
+            <p class="found-data">아이디: <strong id="found-id"></strong></p>
+            <button class="submit-button" onclick="showPage('login-page')">로그인화면으로 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- 비밀번호 찾기 페이지 -->
+    <div id="find-password-page" class="page">
+        <div class="auth-container">
+            <button class="back-icon-button" onclick="showPage('login-page')" title="로그인으로 돌아가기">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>비밀번호 찾기</h2>
+            <form id="find-password-form">
+                <div class="form-group">
+                    <label>아이디:</label>
+                    <input type="text" id="find-password-id" placeholder="아이디를 입력해주세요.">
+                    <span class="error-message" id="find-password-id-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>이메일:</label>
+                    <input type="email" id="find-password-email" placeholder="이메일을 입력해주세요.">
+                    <button type="button" class="check-button" onclick="sendPasswordResetEmail()">인증메일 받기</button>
+                    <span class="error-message" id="find-password-email-error"></span>
+                </div>
+            </form>
+            <button class="back-button" onclick="showPage('login-page')">로그인으로 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- 비밀번호 변경 페이지 -->
+    <div id="reset-password-page" class="page">
+        <div class="auth-container">
+            <h2>비밀번호 변경</h2>
+            <form id="reset-password-form">
+                <div class="form-group">
+                    <label>새 비밀번호:</label>
+                    <input type="password" id="reset-password-new" placeholder="비밀번호를 다시 입력해주세요.">
+                    <p class="hint-text">비밀번호는 문자, 숫자, 특수문자 포함 8~20자 이내로 입력해주세요.</p>
+                    <span class="error-message" id="reset-password-new-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호 확인:</label>
+                    <input type="password" id="reset-password-confirm" placeholder="비밀번호를 다시 입력해주세요.">
+                    <span class="error-message" id="reset-password-confirm-error"></span>
+                </div>
+                <button type="submit" class="submit-button">비밀번호 변경</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 메인 페이지 (로그인 후) -->
+    <div id="main-logged-in-page" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+            <button class="logout-button" onclick="logout()">로그아웃</button>
+        </nav>
+        <div class="hero-section main-hero">
+            <h1 class="main-title">언제 어디서든<br>지금의 내가 미래의 나에게 보내는<br>독서 편지</h1>
+            <button class="cta-button" onclick="showPage('report-create-step1')">프롬 시작하기</button>
+            <p class="subtitle">📚 책을 읽고 기록하면<br>💌 AI가 미래의 나에게 전하는 편지를 만들어줍니다.</p>
+        </div>
+    </div>
+
+    <!-- 책 등록 페이지 -->
+    <div id="book-register-page" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <h2>책 등록</h2>
+            <div class="search-box">
+                <input type="text" id="book-search" placeholder="책을 검색해보세요.">
+                <button onclick="searchBooks()">검색</button>
+            </div>
+            <div id="book-results" class="book-results"></div>
+        </div>
+    </div>
+
+    <!-- 랭킹 페이지 -->
+    <div id="ranking-page" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <h2>주간 랭킹</h2>
+            <table class="ranking-table">
+                <thead>
+                    <tr>
+                        <th>순위</th>
+                        <th>닉네임</th>
+                        <th>독서량</th>
+                        <th>연속 독서일</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>user01</td>
+                        <td>10</td>
+                        <td>7</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>user02</td>
+                        <td>5</td>
+                        <td>5</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>user03</td>
+                        <td>4</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>user04</td>
+                        <td>2</td>
+                        <td>1</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 Step 1: 책 선택 -->
+    <div id="report-create-step1" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <button class="back-icon-button" onclick="showPage('report-page')" title="독후감 목록으로">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>AI 독후감 생성</h2>
+            <div class="step-indicator">
+                <span class="step active">1 책 선택</span>
+                <span class="step">2 내용 입력</span>
+                <span class="step">3 요일</span>
+                <span class="step">4 편지지</span>
+            </div>
+            <div class="book-select-section">
+                <div class="search-box">
+                    <input type="text" id="report-book-search" placeholder="책의 제목을 입력하세요.">
+                    <button onclick="searchBooksForReport()">검색</button>
+                </div>
+                <div id="report-book-results" class="report-book-results"></div>
+                <div id="selected-book-display" class="selected-book" style="display:none;">
+                    <h3 id="selected-book-title"></h3>
+                    <p id="selected-book-author"></p>
+                </div>
+                <button class="submit-button" onclick="goToReportStep2()" id="next-to-step2" style="display:none;">독후감 생성하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 Step 2: 내용 입력 -->
+    <div id="report-create-step2" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <button class="back-icon-button" onclick="showPage('report-create-step1')" title="이전 단계로">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>AI 독후감 생성</h2>
+            <div class="step-indicator">
+                <span class="step">1 책 선택</span>
+                <span class="step active">2 내용 입력</span>
+                <span class="step">3 요일</span>
+                <span class="step">4 편지지</span>
+            </div>
+            <div class="book-info-small">
+                <h4>사랑의 기술</h4>
+                <p>저자: 에리히 프롬</p>
+            </div>
+            <div class="content-input-section">
+                <label>강조할 내용을 입력하세요.</label>
+                <textarea id="report-content" placeholder="이 책에서 가장 인상 깊었던 내용이나 느낀 점을 입력해주세요."></textarea>
+                <label>톤을 선택해주세요.</label>
+                <select id="report-tone">
+                    <option value="casual">캐주얼</option>
+                    <option value="formal">격식있는</option>
+                    <option value="emotional">감성적인</option>
+                    <option value="motivational">동기부여</option>
+                </select>
+                <button class="submit-button" onclick="goToReportStep3()">다음</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 Step 3: 날짜 선택 -->
+    <div id="report-create-step3" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <button class="back-icon-button" onclick="showPage('report-create-step2')" title="이전 단계로">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>AI 독후감 생성</h2>
+            <div class="step-indicator">
+                <span class="step">1 책 선택</span>
+                <span class="step">2 내용 입력</span>
+                <span class="step active">3 날짜</span>
+                <span class="step">4 편지지</span>
+            </div>
+            <div class="book-info-small">
+                <h4>사랑의 기술</h4>
+                <p>저자: 에리히 프롬</p>
+            </div>
+            <div class="date-select-section">
+                <label>편지를 받을 날짜를 선택해주세요.</label>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="previousMonth()">‹</button>
+                        <span id="calendar-month-year"></span>
+                        <button class="calendar-nav" onclick="nextMonth()">›</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>일</div>
+                        <div>월</div>
+                        <div>화</div>
+                        <div>수</div>
+                        <div>목</div>
+                        <div>금</div>
+                        <div>토</div>
+                    </div>
+                    <div class="calendar-days" id="calendar-days"></div>
+                </div>
+                <div id="selected-date-display" class="selected-date-info" style="display:none;">
+                    <p>선택된 날짜: <strong id="selected-date-text"></strong></p>
+                </div>
+                <button class="submit-button" onclick="goToReportStep4()">다음</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 Step 4: 편지지 선택 -->
+    <div id="report-create-step4" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <button class="back-icon-button" onclick="showPage('report-create-step3')" title="이전 단계로">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h2>AI 독후감 생성</h2>
+            <div class="step-indicator">
+                <span class="step">1 책 선택</span>
+                <span class="step">2 내용 입력</span>
+                <span class="step">3 요일</span>
+                <span class="step active">4 편지지</span>
+            </div>
+            <div class="book-info-small">
+                <h4>사랑의 기술</h4>
+                <p>저자: 에리히 프롬</p>
+            </div>
+            <div class="letter-select-section">
+                <label>편지지 디자인을 선택해주세요.</label>
+                <div class="letter-templates">
+                    <div class="letter-template" onclick="selectTemplate(this, 1)">
+                        <div class="template-preview template1">클래식</div>
+                    </div>
+                    <div class="letter-template" onclick="selectTemplate(this, 2)">
+                        <div class="template-preview template2">모던</div>
+                    </div>
+                    <div class="letter-template" onclick="selectTemplate(this, 3)">
+                        <div class="template-preview template3">빈티지</div>
+                    </div>
+                </div>
+                <button class="submit-button" onclick="generateReport()">독후감 생성하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 중 -->
+    <div id="report-generating" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <h3>독후감 생성중입니다</h3>
+                <p>2분~3분 정도 소요됩니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 생성 완료 -->
+    <div id="report-complete" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <div class="complete-container">
+                <h2>AI 독후감 생성 완료</h2>
+                <div class="success-icon">✓</div>
+                <p>독후감이 성공적으로 생성되었습니다!</p>
+                <button class="submit-button" onclick="showPage('report-page')">독후감 보기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 페이지 -->
+    <div id="report-page" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <div class="page-header">
+                <h2>내 독후감</h2>
+                <button class="add-report-button" onclick="showPage('report-create-step1')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    새 독후감 작성
+                </button>
+            </div>
+            <div class="report-list">
+                <div class="report-item" onclick="viewReport(1)">
+                    <h3>사랑의 기술</h3>
+                    <p>에리히 프롬</p>
+                    <span class="report-date">2024-02-05</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 독후감 상세보기 페이지 -->
+    <div id="report-detail-page" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <button class="back-icon-button" onclick="showPage('report-page')" title="목록으로 돌아가기">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <div class="report-detail">
+                <div class="report-detail-header">
+                    <h2 id="detail-book-title">사랑의 기술</h2>
+                    <p class="detail-author" id="detail-book-author">에리히 프롬</p>
+                    <div class="detail-meta">
+                        <span class="detail-date" id="detail-create-date">작성일: 2024-02-05</span>
+                        <span class="detail-delivery-date" id="detail-delivery-date">편지 도착일: 2024-02-12</span>
+                    </div>
+                </div>
+                
+                <div class="report-detail-content">
+                    <div class="letter-paper">
+                        <div class="letter-header">
+                            <h3>미래의 나에게</h3>
+                        </div>
+                        <div class="letter-body" id="detail-letter-content">
+                            <p>안녕, 미래의 나에게.</p>
+                            
+                            <p>오늘 나는 '사랑의 기술'을 읽으며 많은 것을 느꼈어. 사랑은 감정이 아니라 기술이라는 저자의 말이 계속 머릿속을 맴돌아.</p>
+                            
+                            <p>진정한 사랑은 상대방을 있는 그대로 받아들이고, 그 사람의 성장을 돕는 것이라는 걸 배웠어. 단순히 감정에 휩쓸리는 것이 아니라, 의식적인 노력과 훈련이 필요하다는 거야.</p>
+                            
+                            <p>이 책을 읽고 나니 내가 진정으로 누군가를 사랑하고 있는지, 아니면 그저 사랑받고 싶은 욕망에 사로잡혀 있었던 건 아닌지 돌아보게 돼.</p>
+                            
+                            <p>미래의 나는 더 성숙한 사랑을 할 수 있게 되었을까? 타인을 이해하고, 존중하며, 함께 성장하는 관계를 만들어가고 있길 바래.</p>
+                            
+                            <p>사랑은 능력이고, 그 능력은 계속 발전시켜야 한다는 것. 이 교훈을 잊지 말자.</p>
+                            
+                            <p class="letter-signature">현재의 나로부터</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-detail-actions">
+                    <button class="action-button share-button" onclick="shareReport()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                            <polyline points="16 6 12 2 8 6"></polyline>
+                            <line x1="12" y1="2" x2="12" y2="15"></line>
+                        </svg>
+                        공유하기
+                    </button>
+                    <button class="action-button download-button" onclick="downloadReport()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        다운로드
+                    </button>
+                    <button class="action-button delete-button" onclick="deleteReport()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        삭제하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 마이페이지 -->
+    <div id="mypage" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <h2>마이페이지</h2>
+            <div class="mypage-info">
+                <div class="info-row">
+                    <label>이름:</label>
+                    <span id="mypage-name">최준영</span>
+                </div>
+                <div class="info-row">
+                    <label>아이디:</label>
+                    <span id="mypage-id">edwerd0511</span>
+                </div>
+                <div class="info-row">
+                    <label>이메일:</label>
+                    <span id="mypage-email">nexon0077@gmail.com</span>
+                </div>
+            </div>
+            <div class="mypage-actions">
+                <button onclick="showPage('mypage-reports')">내 독후감 기록 조회</button>
+                <button onclick="showPage('mypage-change-password')">비밀번호 변경</button>
+                <button onclick="showPage('main-logged-in-page')">홈으로 돌아가기</button>
+                <button class="danger-button" onclick="showPage('mypage-delete')">회원 탈퇴</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 마이페이지 - 비밀번호 변경 -->
+    <div id="mypage-change-password" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <h2>비밀번호 변경</h2>
+            <form id="change-password-form">
+                <div class="form-group">
+                    <label>현재 비밀번호:</label>
+                    <input type="password" id="current-password">
+                </div>
+                <div class="form-group">
+                    <label>새 비밀번호:</label>
+                    <input type="password" id="new-password">
+                </div>
+                <div class="form-group">
+                    <label>새 비밀번호 확인:</label>
+                    <input type="password" id="new-password-confirm">
+                </div>
+                <button type="submit" class="submit-button">변경하기</button>
+                <button type="button" class="back-button" onclick="showPage('mypage')">돌아가기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 마이페이지 - 회원 탈퇴 -->
+    <div id="mypage-delete" class="page">
+        <nav class="main-nav">
+            <button onclick="showPage('book-register-page')">책 등록</button>
+            <button onclick="showPage('ranking-page')">랭킹</button>
+            <button onclick="showPage('report-page')">독후감</button>
+            <button onclick="showPage('mypage')">마이페이지</button>
+        </nav>
+        <div class="content-container">
+            <h2>회원 탈퇴</h2>
+            <p class="warning-text">회원을 탈퇴하려면 비밀번호를 입력해주세요.</p>
+            <form id="delete-account-form">
+                <div class="form-group">
+                    <label>비밀번호:</label>
+                    <input type="password" id="delete-password" placeholder="비밀번호를 다시 입력해주세요.">
+                    <span class="error-message" id="delete-password-error"></span>
+                </div>
+                <button type="submit" class="danger-button">회원 탈퇴</button>
+                <button type="button" class="back-button" onclick="showPage('mypage')">취소</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 모달 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <p id="modal-message"></p>
+            <button onclick="closeModal()">확인</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+// 전역 변수
+let currentUser = null;
+let isLoggedIn = false;
+let idChecked = false;
+let emailVerified = false;
+
+// 독후감 생성 관련 변수
+let selectedBookForReport = null;
+let selectedDay = null;
+let selectedDate = null;
+let selectedTemplate = null;
+let reportContent = '';
+let reportTone = 'casual';
+
+// 달력 관련 변수
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+
+// 달력 초기화
+function initCalendar() {
+    const today = new Date();
+    currentYear = today.getFullYear();
+    currentMonth = today.getMonth();
+    renderCalendar();
+}
+
+// 달력 렌더링
+function renderCalendar() {
+    const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+    const monthYearElement = document.getElementById('calendar-month-year');
+    const calendarDaysElement = document.getElementById('calendar-days');
+    
+    if (!monthYearElement || !calendarDaysElement) return;
+    
+    monthYearElement.textContent = `${currentYear}년 ${monthNames[currentMonth]}`;
+    
+    // 해당 월의 첫날과 마지막날
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    const prevLastDay = new Date(currentYear, currentMonth, 0);
+    
+    const firstDayOfWeek = firstDay.getDay();
+    const lastDate = lastDay.getDate();
+    const prevLastDate = prevLastDay.getDate();
+    
+    const today = new Date();
+    const todayDate = today.getDate();
+    const todayMonth = today.getMonth();
+    const todayYear = today.getFullYear();
+    
+    let daysHTML = '';
+    
+    // 이전 달의 날짜들
+    for (let i = firstDayOfWeek; i > 0; i--) {
+        daysHTML += `<div class="calendar-day other-month">${prevLastDate - i + 1}</div>`;
+    }
+    
+    // 현재 달의 날짜들
+    for (let day = 1; day <= lastDate; day++) {
+        const date = new Date(currentYear, currentMonth, day);
+        const isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isToday = day === todayDate && currentMonth === todayMonth && currentYear === todayYear;
+        
+        let classNames = 'calendar-day';
+        if (isPast) classNames += ' disabled';
+        if (isToday) classNames += ' today';
+        
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        
+        if (isPast) {
+            daysHTML += `<div class="${classNames}">${day}</div>`;
+        } else {
+            daysHTML += `<div class="${classNames}" onclick="selectDate('${dateStr}', this)">${day}</div>`;
+        }
+    }
+    
+    // 다음 달의 날짜들
+    const remainingDays = 42 - (firstDayOfWeek + lastDate);
+    for (let i = 1; i <= remainingDays; i++) {
+        daysHTML += `<div class="calendar-day other-month">${i}</div>`;
+    }
+    
+    calendarDaysElement.innerHTML = daysHTML;
+}
+
+// 날짜 선택
+function selectDate(dateStr, element) {
+    // 모든 날짜에서 selected 클래스 제거
+    document.querySelectorAll('.calendar-day').forEach(day => {
+        day.classList.remove('selected');
+    });
+    
+    // 선택된 날짜에 클래스 추가
+    element.classList.add('selected');
+    
+    selectedDate = dateStr;
+    
+    // 선택된 날짜 표시
+    const selectedDateDisplay = document.getElementById('selected-date-display');
+    const selectedDateText = document.getElementById('selected-date-text');
+    
+    if (selectedDateDisplay && selectedDateText) {
+        const date = new Date(dateStr);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const weekday = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][date.getDay()];
+        
+        selectedDateText.textContent = `${year}년 ${month}월 ${day}일 (${weekday})`;
+        selectedDateDisplay.style.display = 'block';
+    }
+}
+
+// 이전 달
+function previousMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar();
+}
+
+// 다음 달
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar();
+}
+
+// 책 검색 (독후감용)
+function searchBooksForReport() {
+    const query = document.getElementById('report-book-search').value.trim();
+    const resultsDiv = document.getElementById('report-book-results');
+    
+    if (!query) {
+        resultsDiv.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">검색어를 입력해주세요.</p>';
+        return;
+    }
+    
+    // 데모 데이터
+    const demoBooks = [
+        { title: '사랑의 기술', author: '에리히 프롬' },
+        { title: '1984', author: '조지 오웰' },
+        { title: '어린 왕자', author: '생텍쥐페리' },
+        { title: '데미안', author: '헤르만 헤세' },
+        { title: '참을 수 없는 존재의 가벼움', author: '밀란 쿤데라' }
+    ];
+    
+    const filteredBooks = demoBooks.filter(book => 
+        book.title.includes(query) || book.author.includes(query)
+    );
+    
+    if (filteredBooks.length === 0) {
+        resultsDiv.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">검색 결과가 없습니다.</p>';
+        return;
+    }
+    
+    resultsDiv.innerHTML = filteredBooks.map(book => `
+        <div class="book-result-item" onclick="selectBookForReport('${book.title}', '${book.author}')">
+            <div>
+                <h4>${book.title}</h4>
+                <p>저자: ${book.author}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 독후감용 책 선택
+function selectBookForReport(title, author) {
+    selectedBookForReport = { title, author };
+    
+    // 선택된 책 표시
+    document.getElementById('selected-book-title').textContent = title;
+    document.getElementById('selected-book-author').textContent = `저자: ${author}`;
+    document.getElementById('selected-book-display').style.display = 'block';
+    document.getElementById('next-to-step2').style.display = 'block';
+    
+    // 검색 결과 숨기기
+    document.getElementById('report-book-results').innerHTML = '';
+}
+
+// Step 2로 이동
+function goToReportStep2() {
+    if (!selectedBookForReport) {
+        showModal('책을 선택해주세요.');
+        return;
+    }
+    
+    // Step 2에 책 정보 표시
+    const bookInfos = document.querySelectorAll('.book-info-small');
+    bookInfos.forEach(info => {
+        info.querySelector('h4').textContent = selectedBookForReport.title;
+        info.querySelector('p').textContent = `저자: ${selectedBookForReport.author}`;
+    });
+    
+    showPage('report-create-step2');
+}
+
+// Step 3으로 이동
+function goToReportStep3() {
+    reportContent = document.getElementById('report-content').value.trim();
+    reportTone = document.getElementById('report-tone').value;
+    
+    if (!reportContent) {
+        showModal('강조할 내용을 입력해주세요.');
+        return;
+    }
+    
+    showPage('report-create-step3');
+    // 달력 초기화
+    setTimeout(() => {
+        initCalendar();
+    }, 100);
+}
+
+// Step 4로 이동
+function goToReportStep4() {
+    if (!selectedDate) {
+        showModal('편지를 받을 날짜를 선택해주세요.');
+        return;
+    }
+    
+    showPage('report-create-step4');
+}
+
+// 페이지 전환 함수
+function showPage(pageId) {
+    const pages = document.querySelectorAll('.page');
+    pages.forEach(page => page.classList.remove('active'));
+    
+    const targetPage = document.getElementById(pageId);
+    if (targetPage) {
+        targetPage.classList.add('active');
+        window.scrollTo(0, 0);
+    }
+}
+
+// 모달 관련 함수
+function showModal(message) {
+    const modal = document.getElementById('modal');
+    const modalMessage = document.getElementById('modal-message');
+    modalMessage.textContent = message;
+    modal.classList.add('show');
+}
+
+function closeModal() {
+    const modal = document.getElementById('modal');
+    modal.classList.remove('show');
+}
+
+// 로그인 처리
+document.getElementById('login-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const id = document.getElementById('login-id').value.trim();
+    const password = document.getElementById('login-password').value;
+    
+    // 간단한 유효성 검사
+    if (!id) {
+        showModal('아이디를 입력해주세요.');
+        return;
+    }
+    
+    if (!password) {
+        showModal('비밀번호를 입력해주세요.');
+        return;
+    }
+    
+    // 실제로는 서버와 통신해야 함
+    // 데모용으로 간단히 처리
+    if (id === 'edwerd0511' && password === 'test1234!') {
+        isLoggedIn = true;
+        currentUser = {
+            id: 'edwerd0511',
+            name: '최준영',
+            email: 'nexon0077@gmail.com'
+        };
+        showPage('main-logged-in-page');
+    } else {
+        showModal('⚠️아이디 혹은 비밀번호가 틀렸습니다.');
+    }
+});
+
+// 로그아웃
+function logout() {
+    isLoggedIn = false;
+    currentUser = null;
+    showModal('로그아웃 되셨습니다.');
+    setTimeout(() => {
+        closeModal();
+        showPage('main-page');
+    }, 1500);
+}
+
+// 회원가입 - 아이디 중복 확인
+function checkDuplicateId() {
+    const id = document.getElementById('signup-id').value.trim();
+    const errorElement = document.getElementById('signup-id-error');
+    const successElement = document.getElementById('signup-id-success');
+    
+    errorElement.textContent = '';
+    successElement.textContent = '';
+    
+    if (!id) {
+        errorElement.textContent = '아이디를 입력해주세요.';
+        return;
+    }
+    
+    if (id.length < 6 || id.length > 20) {
+        errorElement.textContent = '아이디는 6~20자 이내로 입력해주세요.';
+        return;
+    }
+    
+    // 데모용: 특정 아이디만 중복으로 처리
+    if (id === 'test123' || id === 'admin') {
+        errorElement.textContent = '중복된 아이디입니다.';
+        idChecked = false;
+    } else {
+        successElement.textContent = '사용가능한 아이디입니다.';
+        idChecked = true;
+    }
+}
+
+// 비밀번호 유효성 검사
+document.getElementById('signup-password')?.addEventListener('blur', function() {
+    const password = this.value;
+    const errorElement = document.getElementById('signup-password-error');
+    const successElement = document.getElementById('signup-password-success');
+    
+    errorElement.textContent = '';
+    successElement.textContent = '';
+    
+    if (!password) {
+        errorElement.textContent = '비밀번호를 입력해주세요.';
+        return;
+    }
+    
+    // 비밀번호 조건: 문자, 숫자, 특수문자 포함 8~20자
+    const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
+    
+    if (!regex.test(password)) {
+        errorElement.textContent = '비밀번호가 조건에 맞지 않습니다.';
+    } else {
+        successElement.textContent = '사용가능한 비밀번호입니다.';
+    }
+});
+
+// 비밀번호 확인
+document.getElementById('signup-password-confirm')?.addEventListener('blur', function() {
+    const password = document.getElementById('signup-password').value;
+    const passwordConfirm = this.value;
+    const errorElement = document.getElementById('signup-password-confirm-error');
+    
+    errorElement.textContent = '';
+    
+    if (!passwordConfirm) {
+        errorElement.textContent = '비밀번호 확인을 입력해주세요.';
+        return;
+    }
+    
+    if (password !== passwordConfirm) {
+        errorElement.textContent = '비밀번호가 일치하지 않습니다.';
+    }
+});
+
+// 이메일 인증번호 발송
+function sendVerificationEmail() {
+    const email = document.getElementById('signup-email').value.trim();
+    const errorElement = document.getElementById('signup-email-error');
+    
+    errorElement.textContent = '';
+    
+    if (!email) {
+        errorElement.textContent = '이메일을 입력해주세요.';
+        return;
+    }
+    
+    // 이메일 중복 체크 (데모용)
+    if (email === 'duplicate@test.com') {
+        errorElement.textContent = '중복된 이메일입니다.';
+        return;
+    }
+    
+    // 인증번호 입력 필드 표시
+    document.getElementById('verification-group').style.display = 'block';
+    showModal('메일로 전송된 이메일 번호를 입력해주세요.');
+}
+
+// 이메일 인증
+function verifyEmail() {
+    const code = document.getElementById('signup-verification').value.trim();
+    const errorElement = document.getElementById('signup-verification-error');
+    const successElement = document.getElementById('signup-verification-success');
+    
+    errorElement.textContent = '';
+    successElement.textContent = '';
+    
+    if (!code) {
+        errorElement.textContent = '인증번호를 입력해주세요.';
+        return;
+    }
+    
+    // 데모용: 1234로 고정
+    if (code === '1234') {
+        successElement.textContent = '인증되었습니다.';
+        emailVerified = true;
+    } else {
+        errorElement.textContent = '인증번호가 틀립니다.';
+        emailVerified = false;
+    }
+}
+
+// 회원가입 처리
+document.getElementById('signup-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('signup-name').value.trim();
+    const id = document.getElementById('signup-id').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const passwordConfirm = document.getElementById('signup-password-confirm').value;
+    const email = document.getElementById('signup-email').value.trim();
+    
+    // 유효성 검사
+    if (!name) {
+        showModal('이름을 입력해주세요.');
+        return;
+    }
+    
+    if (!id) {
+        showModal('아이디를 입력해주세요.');
+        return;
+    }
+    
+    if (!idChecked) {
+        showModal('아이디 중복 확인을 해주세요.');
+        return;
+    }
+    
+    if (!password) {
+        showModal('비밀번호를 입력해주세요.');
+        return;
+    }
+    
+    if (!passwordConfirm) {
+        showModal('비밀번호 확인을 입력해주세요.');
+        return;
+    }
+    
+    if (password !== passwordConfirm) {
+        showModal('비밀번호가 일치하지 않습니다.');
+        return;
+    }
+    
+    if (!email) {
+        showModal('이메일을 입력해주세요.');
+        return;
+    }
+    
+    if (!emailVerified) {
+        showModal('이메일 인증을 완료해주세요.');
+        return;
+    }
+    
+    // 회원가입 성공
+    showModal('회원가입 되셨습니다.');
+    setTimeout(() => {
+        closeModal();
+        showPage('login-page');
+    }, 1500);
+});
+
+// 아이디 찾기 - 인증번호 발송
+function sendFindIdVerification() {
+    const name = document.getElementById('find-id-name').value.trim();
+    const email = document.getElementById('find-id-email').value.trim();
+    const nameError = document.getElementById('find-id-name-error');
+    const emailError = document.getElementById('find-id-email-error');
+    
+    nameError.textContent = '';
+    emailError.textContent = '';
+    
+    if (!name) {
+        nameError.textContent = '이름이 입력되지 않았습니다.';
+        return;
+    }
+    
+    if (!email) {
+        emailError.textContent = '이메일이 입력되지 않았습니다.';
+        return;
+    }
+    
+    // 인증번호 입력 필드 표시
+    document.getElementById('find-id-verification-group').style.display = 'block';
+    showModal('인증번호가 발송되었습니다.');
+}
+
+// 아이디 찾기 - 인증 확인
+function verifyFindId() {
+    const code = document.getElementById('find-id-verification').value.trim();
+    const errorElement = document.getElementById('find-id-verification-error');
+    
+    errorElement.textContent = '';
+    
+    if (!code) {
+        errorElement.textContent = '인증번호가 입력되지 않았습니다.';
+        return;
+    }
+    
+    // 데모용: 1234로 고정
+    if (code === '1234') {
+        // 아이디 찾기 완료 페이지로 이동
+        document.getElementById('found-name').textContent = '최준영님의 아이디를 찾았습니다!';
+        document.getElementById('found-id').textContent = 'choijunyoung';
+        showPage('find-id-complete-page');
+    } else {
+        showModal('인증번호가 틀립니다.');
+    }
+}
+
+// 비밀번호 찾기 - 인증메일 발송
+function sendPasswordResetEmail() {
+    const id = document.getElementById('find-password-id').value.trim();
+    const email = document.getElementById('find-password-email').value.trim();
+    const idError = document.getElementById('find-password-id-error');
+    const emailError = document.getElementById('find-password-email-error');
+    
+    idError.textContent = '';
+    emailError.textContent = '';
+    
+    if (!id) {
+        idError.textContent = '아이디를 입력되지 않았습니다.';
+        return;
+    }
+    
+    if (!email) {
+        emailError.textContent = '이메일이 입력되지 않았습니다.';
+        return;
+    }
+    
+    // 데모용: 특정 조합만 성공
+    if (id === 'edwerd0511' && email === 'nexon0077@gmail.com') {
+        showModal('인증메일이 발송되었습니다.');
+        setTimeout(() => {
+            closeModal();
+            showPage('reset-password-page');
+        }, 1500);
+    } else {
+        showModal('아이디 혹은 이메일을 찾을수 없습니다.');
+    }
+}
+
+// 비밀번호 재설정
+document.getElementById('reset-password-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const newPassword = document.getElementById('reset-password-new').value;
+    const confirmPassword = document.getElementById('reset-password-confirm').value;
+    const newError = document.getElementById('reset-password-new-error');
+    const confirmError = document.getElementById('reset-password-confirm-error');
+    
+    newError.textContent = '';
+    confirmError.textContent = '';
+    
+    if (!newPassword) {
+        newError.textContent = '비밀번호를 입력해주세요.';
+        return;
+    }
+    
+    // 비밀번호 조건 확인
+    const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
+    if (!regex.test(newPassword)) {
+        newError.textContent = '비밀번호가 조건에 맞지 않습니다.';
+        return;
+    }
+    
+    if (!confirmPassword) {
+        confirmError.textContent = '비밀번호 확인을 입력해주세요.';
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        confirmError.textContent = '비밀번호가 일치하지 않습니다.';
+        return;
+    }
+    
+    showModal('비밀번호가 성공적으로 변경되었습니다.');
+    setTimeout(() => {
+        closeModal();
+        showPage('login-page');
+    }, 1500);
+});
+
+// 책 검색
+function searchBooks() {
+    const query = document.getElementById('book-search').value.trim();
+    const resultsDiv = document.getElementById('book-results');
+    
+    if (!query) {
+        resultsDiv.innerHTML = '<p style="text-align:center;color:#999;">검색어를 입력해주세요.</p>';
+        return;
+    }
+    
+    // 데모 데이터
+    const demoBooks = [
+        { title: '사랑의 기술', author: '에리히 프롬' },
+        { title: '절대강자', author: '이재용' },
+        { title: '자본주의', author: '칼 마르크스' }
+    ];
+    
+    const filteredBooks = demoBooks.filter(book => 
+        book.title.includes(query) || book.author.includes(query)
+    );
+    
+    if (filteredBooks.length === 0) {
+        resultsDiv.innerHTML = '<p style="text-align:center;color:#999;">검색 결과가 없습니다.</p>';
+        return;
+    }
+    
+    resultsDiv.innerHTML = filteredBooks.map(book => `
+        <div class="book-item">
+            <div>
+                <h3>${book.title}</h3>
+                <p>${book.author}</p>
+            </div>
+            <button onclick="registerBook('${book.title}', '${book.author}')">등록하기</button>
+        </div>
+    `).join('');
+}
+
+// 책 등록
+function registerBook(title, author) {
+    showModal('등록되었습니다.');
+}
+
+// 요일 선택
+function selectDay(button, day) {
+    // 이전 선택 해제
+    document.querySelectorAll('.day-button').forEach(btn => {
+        btn.classList.remove('selected');
+    });
+    
+    // 현재 버튼 선택
+    button.classList.add('selected');
+    selectedDay = day;
+}
+
+// 템플릿 선택
+function selectTemplate(element, templateNum) {
+    // 이전 선택 해제
+    document.querySelectorAll('.template-preview').forEach(tpl => {
+        tpl.classList.remove('selected');
+    });
+    
+    // 현재 템플릿 선택
+    element.querySelector('.template-preview').classList.add('selected');
+    selectedTemplate = templateNum;
+}
+
+// 독후감 생성
+function generateReport() {
+    if (!selectedTemplate) {
+        showModal('편지지 디자인을 선택해주세요.');
+        return;
+    }
+    
+    // 로딩 페이지 표시
+    showPage('report-generating');
+    
+    // 2-3초 후 완료 페이지로
+    setTimeout(() => {
+        showPage('report-complete');
+    }, 2500);
+}
+
+// 마이페이지 - 비밀번호 확인 (회원탈퇴)
+document.getElementById('delete-account-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const password = document.getElementById('delete-password').value;
+    const errorElement = document.getElementById('delete-password-error');
+    
+    errorElement.textContent = '';
+    
+    if (!password) {
+        errorElement.textContent = '비밀번호를 입력해주세요.';
+        return;
+    }
+    
+    // 데모용: test1234!와 비교
+    if (password === 'test1234!') {
+        showModal('회원탈퇴가 완료되었습니다.');
+        setTimeout(() => {
+            closeModal();
+            isLoggedIn = false;
+            currentUser = null;
+            showPage('main-page');
+        }, 1500);
+    } else {
+        errorElement.textContent = '비밀번호가 일치하지 않습니다.';
+    }
+});
+
+// 마이페이지 - 비밀번호 변경
+document.getElementById('change-password-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('new-password-confirm').value;
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showModal('모든 필드를 입력해주세요.');
+        return;
+    }
+    
+    if (currentPassword !== 'test1234!') {
+        showModal('현재 비밀번호가 일치하지 않습니다.');
+        return;
+    }
+    
+    const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
+    if (!regex.test(newPassword)) {
+        showModal('새 비밀번호가 조건에 맞지 않습니다.');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showModal('새 비밀번호가 일치하지 않습니다.');
+        return;
+    }
+    
+    showModal('비밀번호가 성공적으로 변경되었습니다.');
+    setTimeout(() => {
+        closeModal();
+        showPage('mypage');
+    }, 1500);
+});
+
+// 독후감 보기
+function viewReport(reportId) {
+    // 실제로는 서버에서 독후감 내용을 불러와야 함
+    // 데모용 데이터 표시
+    showPage('report-detail-page');
+}
+
+// 독후감 공유하기
+function shareReport() {
+    showModal('독후감 공유 기능은 추후 구현 예정입니다.');
+}
+
+// 독후감 다운로드
+function downloadReport() {
+    showModal('독후감 다운로드 기능은 추후 구현 예정입니다.');
+}
+
+// 독후감 삭제
+function deleteReport() {
+    if (confirm('정말 이 독후감을 삭제하시겠습니까?')) {
+        showModal('독후감이 삭제되었습니다.');
+        setTimeout(() => {
+            showPage('report-page');
+        }, 1500);
+    }
+}
+
+// 초기화: 로그인 상태에 따라 페이지 설정
+window.addEventListener('DOMContentLoaded', function() {
+    if (isLoggedIn) {
+        showPage('main-logged-in-page');
+    } else {
+        showPage('main-page');
+    }
+});
+
+// 모달 외부 클릭시 닫기
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('modal');
+    if (event.target === modal) {
+        closeModal();
+    }
+});
+    </script>
+</body>
+</html>
