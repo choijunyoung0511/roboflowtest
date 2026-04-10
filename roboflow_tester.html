@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>Roboflow API 전체 테스터</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
+.header { background: #185FA5; color: #fff; padding: 1rem 2rem; }
+.header h1 { font-size: 18px; font-weight: 600; }
+.header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+.tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e5e0; padding: 0 2rem; gap: 0; }
+.tab { padding: 12px 20px; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; color: #888; white-space: nowrap; }
+.tab.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
+.tab:hover { color: #185FA5; }
+.content { display: none; padding: 1.5rem 2rem; max-width: 800px; }
+.content.active { display: block; }
+
+.card { background: #fff; border: 1px solid #e5e5e0; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+.field-label { display: block; font-size: 12px; font-weight: 500; color: #555; margin-bottom: 5px; }
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%; padding: 8px 11px; border: 1px solid #ddd; border-radius: 7px;
+  font-size: 13px; outline: none; background: #fff; color: #222;
+}
+input:focus, select:focus, textarea:focus { border-color: #378ADD; }
+textarea { resize: vertical; min-height: 80px; font-family: monospace; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.btn { padding: 9px 18px; border-radius: 7px; border: none; font-size: 13px; font-weight: 500; cursor: pointer; }
+.btn-primary { background: #185FA5; color: #fff; width: 100%; padding: 11px; font-size: 14px; }
+.btn-primary:hover { background: #0C447C; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-sm { background: #fff; border: 1px solid #ddd; color: #555; font-size: 12px; padding: 5px 12px; }
+.btn-sm:hover { background: #f5f5f5; }
+.status { font-size: 13px; padding: 9px 13px; border-radius: 7px; margin-top: 8px; display: none; white-space: pre-line; line-height: 1.6; }
+.s-info { background: #e3f2fd; color: #1565c0; }
+.s-error { background: #ffebee; color: #b71c1c; }
+.s-ok { background: #e8f5e9; color: #1b5e20; }
+.result-area { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 12px; max-height: 320px; overflow-y: auto; white-space: pre; margin-top: 8px; }
+.tip { font-size: 11px; color: #aaa; margin-top: 4px; }
+.tip a { color: #378ADD; text-decoration: none; }
+.badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 5px; }
+.b-free { background: #e8f5e9; color: #2e7d32; }
+.b-paid { background: #fff8e1; color: #f57f17; }
+
+.model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mc { border: 1px solid #e5e5e0; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.mc:hover { border-color: #aaa; }
+.mc.sel { border: 2px solid #185FA5; background: #f0f7ff; }
+.mc .mn { font-size: 13px; font-weight: 500; }
+.mc .mm { font-size: 11px; color: #888; margin-top: 1px; }
+
+.upload-area { border: 2px dashed #ddd; border-radius: 10px; padding: 2rem; text-align: center; cursor: pointer; }
+.upload-area:hover { background: #fafafa; }
+.upload-area.has-img { padding: 0; border-style: solid; overflow: hidden; }
+.canvas-wrap { position: relative; display: inline-block; width: 100%; }
+#preview1, #preview2 { width: 100%; display: block; max-height: 300px; object-fit: contain; border-radius: 10px; }
+#canvas1, #canvas2 { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.result-img { width: 100%; border-radius: 8px; margin-top: 8px; display: none; }
+
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] { flex: 1; }
+.slider-row span { font-size: 13px; font-weight: 500; min-width: 36px; }
+
+.file-list { border: 1px solid #e5e5e0; border-radius: 8px; overflow: hidden; margin-top: 8px; }
+.file-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.file-item:last-child { border-bottom: none; }
+.file-dot { width: 8px; height: 8px; border-radius: 50%; background: #ddd; }
+.file-dot.done { background: #4caf50; }
+.file-dot.err { background: #f44336; }
+.file-name { flex: 1; color: #444; }
+.file-result { font-size: 12px; color: #888; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Roboflow API 전체 테스터</h1>
+  <p>건설현장 안전관리 플랫폼 — PPE 이미지 인식 API 테스트</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">1. PPE 기본 감지</div>
+  <div class="tab" onclick="switchTab(1)">2. 박스 이미지 직접 받기</div>
+  <div class="tab" onclick="switchTab(2)">3. Batch 대량 처리</div>
+  <div class="tab" onclick="switchTab(3)">4. Workflows 파이프라인</div>
+</div>
+
+<!-- ===== TAB 1 ===== -->
+<div class="content active" id="tab0">
+  <div class="card">
+    <label class="field-label">API Key</label>
+    <input type="password" id="key1" placeholder="rf_xxxxxxxxxxxxxxxx" />
+    <p class="tip">발급: <a href="https://app.roboflow.com/settings/api" target="_blank">app.roboflow.com → Settings → API</a></p>
+  </div>
+
+  <div class="card">
+    <label class="field-label">모델 선택</label>
+    <div class="model-grid">
+      <div class="mc sel" data-id="personal-protective-equipment-combined-model" data-ver="8" onclick="selModel('m1',this)">
+        <div class="mn">PPE Combined Model</div>
+        <div class="mm">14개 클래스 · 44k 이미지</div>
+      </div>
+      <div class="mc" data-id="construction-site-safety" data-ver="1" onclick="selModel('m1',this)">
+        <div class="mn">Construction Site Safety</div>
+        <div class="mm">헬멧·조끼·추락 감지</div>
+      </div>
+      <div class="mc" data-id="hard-hats-fhbh5" data-ver="1" onclick="selModel('m1',this)">
+        <div class="mn">Hard Hats</div>
+        <div class="mm">안전모 특화</div>
+      </div>
+      <div class="mc" data-id="safety-vests" data-ver="1" onclick="selModel('m1',this)">
+        <div class="mn">Safety Vests</div>
+        <div class="mm">형광조끼 특화</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px;">
+      <div>
+        <label class="field-label">신뢰도 (confidence)</label>
+        <div class="slider-row">
+          <input type="range" min="5" max="80" value="20" step="5" oninput="document.getElementById('cv1').textContent=this.value+'%'" />
+          <span id="cv1">20%</span>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">겹침 허용도 (overlap)</label>
+        <div class="slider-row">
+          <input type="range" min="5" max="80" value="30" step="5" oninput="document.getElementById('ov1').textContent=this.value+'%'" />
+          <span id="ov1">30%</span>
+        </div>
+      </div>
+    </div>
+    <label class="field-label">이미지 업로드</label>
+    <div class="upload-area" id="ua1" onclick="document.getElementById('fi1').click()">
+      <div id="ph1"><div style="font-size:28px;color:#ccc;">+</div><div style="font-size:13px;color:#888;margin-top:4px;">클릭하여 이미지 선택</div></div>
+      <div class="canvas-wrap" id="cw1" style="display:none;"><img id="preview1" /><canvas id="canvas1"></canvas></div>
+    </div>
+    <input type="file" id="fi1" accept="image/*" style="display:none;" onchange="handleImg('fi1','preview1','ua1','ph1','cw1','canvas1','b1','b64_1')" />
+  </div>
+
+  <div class="card">
+    <button class="btn btn-primary" id="b1" onclick="runInference()" disabled>분석 실행</button>
+    <div id="st1" class="status"></div>
+  </div>
+
+  <div id="res1" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label class="field-label" style="margin:0;">JSON 응답</label>
+        <button class="btn btn-sm" onclick="copyText('json1')">복사</button>
+      </div>
+      <div class="result-area" id="json1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2 ===== -->
+<div class="content" id="tab1">
+  <div class="card" style="background:#e3f2fd;border-color:#90caf9;">
+    <div style="font-size:13px;color:#1565c0;font-weight:500;">format=image 모드</div>
+    <div style="font-size:12px;color:#1976d2;margin-top:4px;">Roboflow 서버에서 바운딩 박스를 직접 그린 이미지를 반환합니다. Canvas 코드가 필요 없어요.</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="field-label">API Key</label>
+        <input type="password" id="key2" placeholder="rf_xxxxxxxxxxxxxxxx" />
+      </div>
+      <div>
+        <label class="field-label">모델</label>
+        <select id="model2">
+          <option value="personal-protective-equipment-combined-model/8">PPE Combined v8</option>
+          <option value="construction-site-safety/1">Construction Site Safety</option>
+          <option value="hard-hats-fhbh5/1">Hard Hats</option>
+          <option value="safety-vests/1">Safety Vests</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row3" style="margin-bottom:10px;">
+      <div>
+        <label class="field-label">신뢰도</label>
+        <div class="slider-row"><input type="range" min="5" max="80" value="20" step="5" oninput="document.getElementById('cv2').textContent=this.value+'%'" id="conf2"/><span id="cv2">20%</span></div>
+      </div>
+      <div>
+        <label class="field-label">박스 선 두께</label>
+        <div class="slider-row"><input type="range" min="1" max="5" value="2" step="1" oninput="document.getElementById('sv2').textContent=this.value+'px'" id="stroke2"/><span id="sv2">2px</span></div>
+      </div>
+      <div>
+        <label class="field-label">라벨 표시</label>
+        <select id="labels2"><option value="true">표시</option><option value="false">숨김</option></select>
+      </div>
+    </div>
+    <label class="field-label">이미지 업로드</label>
+    <div class="upload-area" id="ua2" onclick="document.getElementById('fi2').click()">
+      <div id="ph2"><div style="font-size:28px;color:#ccc;">+</div><div style="font-size:13px;color:#888;margin-top:4px;">클릭하여 이미지 선택</div></div>
+      <div class="canvas-wrap" id="cw2" style="display:none;"><img id="preview2" /><canvas id="canvas2"></canvas></div>
+    </div>
+    <input type="file" id="fi2" accept="image/*" style="display:none;" onchange="handleImg('fi2','preview2','ua2','ph2','cw2','canvas2','b2','b64_2')" />
+  </div>
+
+  <div class="card">
+    <button class="btn btn-primary" id="b2" onclick="runImageFormat()" disabled>바운딩 박스 이미지 받기</button>
+    <div id="st2" class="status"></div>
+    <img id="result-img2" class="result-img" />
+    <button class="btn btn-sm" id="dl2" style="margin-top:8px;display:none;" onclick="downloadImg()">이미지 다운로드</button>
+  </div>
+</div>
+
+<!-- ===== TAB 3 ===== -->
+<div class="content" id="tab2">
+  <div class="card" style="background:#fff8e1;border-color:#ffe082;">
+    <div style="font-size:13px;color:#f57f17;font-weight:500;">Batch 처리 모드</div>
+    <div style="font-size:12px;color:#f57f17;margin-top:4px;">여러 이미지를 한꺼번에 처리합니다. 각 이미지를 순차적으로 API 호출하여 결과를 취합합니다.</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="field-label">API Key</label>
+        <input type="password" id="key3" placeholder="rf_xxxxxxxxxxxxxxxx" />
+      </div>
+      <div>
+        <label class="field-label">모델</label>
+        <select id="model3">
+          <option value="personal-protective-equipment-combined-model/8">PPE Combined v8</option>
+          <option value="construction-site-safety/1">Construction Site Safety</option>
+          <option value="hard-hats-fhbh5/1">Hard Hats</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">이미지 여러 장 선택</label>
+    <div style="border:2px dashed #ddd;border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;" onclick="document.getElementById('fi3').click()">
+      <div style="font-size:13px;color:#888;">클릭하여 이미지 여러 장 선택 (최대 20장)</div>
+    </div>
+    <input type="file" id="fi3" accept="image/*" multiple style="display:none;" onchange="loadBatchFiles(event)" />
+    <div id="file-list" style="display:none;" class="file-list"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" id="b3" onclick="runBatch()" disabled style="flex:1;">Batch 분석 시작</button>
+      <button class="btn btn-sm" onclick="exportBatchCSV()" id="csv-btn" style="display:none;">CSV 내보내기</button>
+    </div>
+    <div id="st3" class="status"></div>
+  </div>
+
+  <div id="res3" style="display:none;">
+    <div class="card">
+      <label class="field-label">Batch 결과 요약</label>
+      <div id="batch-summary" style="font-size:13px;line-height:1.8;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 4 ===== -->
+<div class="content" id="tab3">
+  <div class="card" style="background:#f3e5f5;border-color:#ce93d8;">
+    <div style="font-size:13px;color:#6a1b9a;font-weight:500;">Workflows API 모드</div>
+    <div style="font-size:12px;color:#7b1fa2;margin-top:4px;">Roboflow Workflows는 감지 → 분류 → 후처리까지 파이프라인을 API 1회 호출로 실행합니다.</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="field-label">API Key</label>
+        <input type="password" id="key4" placeholder="rf_xxxxxxxxxxxxxxxx" />
+      </div>
+      <div>
+        <label class="field-label">Workspace ID</label>
+        <input type="text" id="ws4" placeholder="my-workspace" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label class="field-label">Workflow ID</label>
+      <input type="text" id="wf4" placeholder="my-ppe-workflow" />
+      <p class="tip">app.roboflow.com → Workflows → 생성한 워크플로우 선택 → Deploy → API 확인</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">이미지 업로드 (Base64 자동 변환)</label>
+    <div style="border:2px dashed #ddd;border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;" onclick="document.getElementById('fi4').click()">
+      <div id="ph4"><div style="font-size:28px;color:#ccc;">+</div><div style="font-size:13px;color:#888;margin-top:4px;">클릭하여 이미지 선택</div></div>
+      <img id="preview4" style="display:none;width:100%;max-height:200px;object-fit:contain;border-radius:8px;" />
+    </div>
+    <input type="file" id="fi4" accept="image/*" style="display:none;" onchange="loadWFImage(event)" />
+  </div>
+
+  <div class="card">
+    <label class="field-label">추가 입력값 (JSON 형식, 선택사항)</label>
+    <textarea id="wf-inputs" placeholder='{"confidence": 0.4}'></textarea>
+  </div>
+
+  <div class="card">
+    <button class="btn btn-primary" id="b4" onclick="runWorkflow()" disabled>Workflow 실행</button>
+    <div id="st4" class="status"></div>
+  </div>
+
+  <div id="res4" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label class="field-label" style="margin:0;">Workflow 응답</label>
+        <button class="btn btn-sm" onclick="copyText('json4')">복사</button>
+      </div>
+      <div class="result-area" id="json4"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'EHJpFQYBcJqH8slwI2zp';
+
+const models = {};
+let b64 = { b64_1: null, b64_2: null };
+let batchFiles = [];
+let batchResults = [];
+let wfB64 = null;
+
+window.onload = () => {
+  ['key1','key2','key3','key4'].forEach(id => {
+    document.getElementById(id).value = API_KEY;
+  });
+};
+
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+  document.querySelectorAll('.content').forEach((c,idx) => c.classList.toggle('active', idx===i));
+}
+
+function selModel(group, el) {
+  el.closest('.model-grid').querySelectorAll('.mc').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  models[group] = { id: el.dataset.id, ver: el.dataset.ver };
+}
+models['m1'] = { id: 'personal-protective-equipment-combined-model', ver: '8' };
+
+function handleImg(fiId, imgId, uaId, phId, cwId, canvasId, btnId, b64key) {
+  const file = document.getElementById(fiId).files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    b64[b64key] = ev.target.result.split(',')[1];
+    const img = document.getElementById(imgId);
+    img.src = ev.target.result;
+    img.onload = () => {
+      const c = document.getElementById(canvasId);
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').clearRect(0,0,c.width,c.height);
+    };
+    document.getElementById(phId).style.display = 'none';
+    document.getElementById(cwId).style.display = 'block';
+    document.getElementById(uaId).classList.add('has-img');
+    document.getElementById(btnId).disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+const COLORS = ['#378ADD','#1D9E75','#D85A30','#BA7517','#993556','#534AB7','#639922','#E24B4A'];
+const colorMap = {}; let ci = 0;
+function getColor(l) { if (!colorMap[l]) colorMap[l] = COLORS[ci++ % COLORS.length]; return colorMap[l]; }
+
+function drawBoxes(data, canvasId, imgId) {
+  const img = document.getElementById(imgId);
+  const canvas = document.getElementById(canvasId);
+  canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  (data.predictions||[]).forEach(p => {
+    const color = getColor(p.class);
+    const x = p.x-p.width/2, y = p.y-p.height/2;
+    ctx.strokeStyle=color; ctx.lineWidth=Math.max(2,canvas.width*0.003);
+    ctx.strokeRect(x,y,p.width,p.height);
+    const fs=Math.max(12,canvas.width*0.018);
+    ctx.font=`bold ${fs}px sans-serif`;
+    const label=`${p.class} ${Math.round(p.confidence*100)}%`;
+    const tw=ctx.measureText(label).width;
+    ctx.fillStyle=color; ctx.fillRect(x,y-fs-6,tw+10,fs+8);
+    ctx.fillStyle='#fff'; ctx.fillText(label,x+5,y-4);
+  });
+}
+
+function showStatus(id, msg, t) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'status ' + (t==='e'?'s-error':t==='o'?'s-ok':'s-info');
+  el.style.display = 'block';
+}
+
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  alert('복사됨!');
+}
+
+/* ---- TAB 1 ---- */
+async function runInference() {
+  const apiKey = document.getElementById('key1').value.trim();
+  if (!apiKey) { showStatus('st1','❌ API 키를 입력하세요','e'); return; }
+  if (!b64.b64_1) { showStatus('st1','❌ 이미지를 업로드하세요','e'); return; }
+  const m = models['m1'];
+  const conf = document.querySelector('#tab0 input[type=range]:first-of-type')?.value || 20;
+  const ovlp = document.querySelector('#tab0 input[type=range]:last-of-type')?.value || 30;
+  document.getElementById('b1').disabled = true;
+  showStatus('st1','⏳ 분석 중...','i');
+  try {
+    const url = `https://detect.roboflow.com/${m.id}/${m.ver}?api_key=${apiKey}&confidence=${conf}&overlap=${ovlp}`;
+    const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: b64.b64_1 });
+    if (!resp.ok) { const j=await resp.json(); showStatus('st1','❌ '+j.message,'e'); document.getElementById('b1').disabled=false; return; }
+    const data = await resp.json();
+    drawBoxes(data,'canvas1','preview1');
+    document.getElementById('json1').textContent = JSON.stringify(data,null,2);
+    document.getElementById('res1').style.display = 'block';
+    showStatus('st1',`✅ 완료! ${(data.predictions||[]).length}개 감지`,'o');
+  } catch(e) { showStatus('st1','❌ '+e.message,'e'); }
+  document.getElementById('b1').disabled = false;
+}
+
+/* ---- TAB 2 ---- */
+async function runImageFormat() {
+  const apiKey = document.getElementById('key2').value.trim();
+  if (!apiKey) { showStatus('st2','❌ API 키를 입력하세요','e'); return; }
+  if (!b64.b64_2) { showStatus('st2','❌ 이미지를 업로드하세요','e'); return; }
+  const model = document.getElementById('model2').value;
+  const conf = document.getElementById('conf2').value;
+  const stroke = document.getElementById('stroke2').value;
+  const labels = document.getElementById('labels2').value;
+  document.getElementById('b2').disabled = true;
+  showStatus('st2','⏳ 이미지 생성 중...','i');
+  try {
+    const url = `https://detect.roboflow.com/${model}?api_key=${apiKey}&confidence=${conf}&format=image&labels=${labels}&stroke=${stroke}`;
+    const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: b64.b64_2 });
+    if (!resp.ok) { showStatus('st2','❌ HTTP '+resp.status,'e'); document.getElementById('b2').disabled=false; return; }
+    const blob = await resp.blob();
+    const imgUrl = URL.createObjectURL(blob);
+    const ri = document.getElementById('result-img2');
+    ri.src = imgUrl; ri.style.display = 'block';
+    document.getElementById('dl2').style.display = 'inline-block';
+    document.getElementById('dl2').dataset.url = imgUrl;
+    showStatus('st2','✅ 바운딩 박스 이미지 수신 완료!','o');
+  } catch(e) { showStatus('st2','❌ '+e.message,'e'); }
+  document.getElementById('b2').disabled = false;
+}
+function downloadImg() {
+  const a = document.createElement('a');
+  a.href = document.getElementById('dl2').dataset.url;
+  a.download = 'ppe_detected.jpg'; a.click();
+}
+
+/* ---- TAB 3 ---- */
+function loadBatchFiles(e) {
+  batchFiles = Array.from(e.target.files).slice(0,20);
+  const list = document.getElementById('file-list');
+  list.style.display = 'block';
+  list.innerHTML = batchFiles.map((f,i) =>
+    `<div class="file-item" id="fi_${i}">
+      <div class="file-dot" id="dot_${i}"></div>
+      <div class="file-name">${f.name}</div>
+      <div class="file-result" id="fr_${i}">대기중</div>
+    </div>`).join('');
+  document.getElementById('b3').disabled = false;
+}
+
+async function fileToB64(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = ev => res(ev.target.result.split(',')[1]);
+    r.readAsDataURL(file);
+  });
+}
+
+async function runBatch() {
+  const apiKey = document.getElementById('key3').value.trim();
+  if (!apiKey) { showStatus('st3','❌ API 키를 입력하세요','e'); return; }
+  if (!batchFiles.length) { showStatus('st3','❌ 이미지를 선택하세요','e'); return; }
+  const model = document.getElementById('model3').value;
+  document.getElementById('b3').disabled = true;
+  batchResults = [];
+  showStatus('st3',`⏳ 0 / ${batchFiles.length} 처리 중...`,'i');
+  for (let i=0; i<batchFiles.length; i++) {
+    document.getElementById('dot_'+i).style.background = '#ff9800';
+    document.getElementById('fr_'+i).textContent = '처리중...';
+    try {
+      const b64data = await fileToB64(batchFiles[i]);
+      const url = `https://detect.roboflow.com/${model}?api_key=${apiKey}&confidence=20`;
+      const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: b64data });
+      const data = await resp.json();
+      const preds = data.predictions || [];
+      batchResults.push({ file: batchFiles[i].name, count: preds.length, classes: [...new Set(preds.map(p=>p.class))], data });
+      document.getElementById('dot_'+i).className = 'file-dot done';
+      document.getElementById('fr_'+i).textContent = `${preds.length}개 감지`;
+    } catch(e) {
+      batchResults.push({ file: batchFiles[i].name, count: -1, classes: [], error: e.message });
+      document.getElementById('dot_'+i).className = 'file-dot err';
+      document.getElementById('fr_'+i).textContent = '오류';
+    }
+    showStatus('st3',`⏳ ${i+1} / ${batchFiles.length} 처리 중...`,'i');
+  }
+  renderBatchSummary();
+  document.getElementById('b3').disabled = false;
+  document.getElementById('csv-btn').style.display = 'inline-block';
+  showStatus('st3',`✅ 완료! ${batchFiles.length}개 이미지 처리됨`,'o');
+}
+
+function renderBatchSummary() {
+  const total = batchResults.filter(r=>r.count>=0).length;
+  const totalDet = batchResults.reduce((s,r)=>s+(r.count>0?r.count:0),0);
+  const allClasses = {};
+  batchResults.forEach(r=>r.classes.forEach(c=>allClasses[c]=(allClasses[c]||0)+1));
+  const summary = document.getElementById('batch-summary');
+  summary.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+      <div style="background:#f5f5f5;padding:10px;border-radius:8px;text-align:center;">
+        <div style="font-size:22px;font-weight:500;">${total}</div><div style="font-size:12px;color:#888;">처리 완료</div>
+      </div>
+      <div style="background:#f5f5f5;padding:10px;border-radius:8px;text-align:center;">
+        <div style="font-size:22px;font-weight:500;">${totalDet}</div><div style="font-size:12px;color:#888;">총 감지 수</div>
+      </div>
+      <div style="background:#f5f5f5;padding:10px;border-radius:8px;text-align:center;">
+        <div style="font-size:22px;font-weight:500;">${Object.keys(allClasses).length}</div><div style="font-size:12px;color:#888;">감지 클래스 종류</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#555;margin-top:4px;">클래스별 등장 횟수: ${Object.entries(allClasses).map(([k,v])=>`<strong>${k}</strong> ${v}회`).join(', ') || '없음'}</div>`;
+  document.getElementById('res3').style.display = 'block';
+}
+
+function exportBatchCSV() {
+  const rows = [['파일명','감지수','클래스목록']];
+  batchResults.forEach(r => rows.push([r.file, r.count, r.classes.join('|')]));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv'}));
+  a.download = 'batch_result.csv'; a.click();
+}
+
+/* ---- TAB 4 ---- */
+function loadWFImage(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    wfB64 = ev.target.result.split(',')[1];
+    const img = document.getElementById('preview4');
+    img.src = ev.target.result; img.style.display = 'block';
+    document.getElementById('ph4').style.display = 'none';
+    document.getElementById('b4').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runWorkflow() {
+  const apiKey = document.getElementById('key4').value.trim();
+  const ws = document.getElementById('ws4').value.trim();
+  const wf = document.getElementById('wf4').value.trim();
+  if (!apiKey||!ws||!wf) { showStatus('st4','❌ API Key, Workspace ID, Workflow ID를 모두 입력하세요','e'); return; }
+  if (!wfB64) { showStatus('st4','❌ 이미지를 업로드하세요','e'); return; }
+  let extraInputs = {};
+  try {
+    const raw = document.getElementById('wf-inputs').value.trim();
+    if (raw) extraInputs = JSON.parse(raw);
+  } catch(e) { showStatus('st4','❌ 추가 입력값 JSON 형식 오류','e'); return; }
+  document.getElementById('b4').disabled = true;
+  showStatus('st4','⏳ Workflow 실행 중...','i');
+  try {
+    const url = `https://detect.roboflow.com/infer/workflows/${ws}/${wf}`;
+    const body = { api_key: apiKey, inputs: { image: { type:'base64', value: wfB64 }, ...extraInputs } };
+    const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await resp.json();
+    document.getElementById('json4').textContent = JSON.stringify(data,null,2);
+    document.getElementById('res4').style.display = 'block';
+    showStatus('st4','✅ Workflow 실행 완료!','o');
+  } catch(e) { showStatus('st4','❌ '+e.message,'e'); }
+  document.getElementById('b4').disabled = false;
+}
+</script>
+</body>
+</html>
